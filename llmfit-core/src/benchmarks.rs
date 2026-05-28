@@ -358,7 +358,7 @@ pub fn fetch_benchmarks(
         .join("&");
 
     let url = format!("{}/benchmarks?{}", BASE_URL, query);
-    let mut req = ureq::get(&url);
+    let mut req = crate::http::client().get(&url);
     if let Some(key) = api_key {
         req = req.header("Authorization", &format!("Bearer {}", key));
     }
@@ -388,7 +388,7 @@ pub fn fetch_benchmarks_for_model(
         .join("&");
 
     let url = format!("{}/benchmarks?{}", BASE_URL, query);
-    let mut req = ureq::get(&url);
+    let mut req = crate::http::client().get(&url);
     if let Some(key) = api_key {
         req = req.header("Authorization", &format!("Bearer {}", key));
     }
@@ -416,7 +416,7 @@ pub fn fetch_leaderboard(
         .join("&");
 
     let url = format!("{}/leaderboard?{}", BASE_URL, query);
-    let mut req = ureq::get(&url);
+    let mut req = crate::http::client().get(&url);
     if let Some(key) = api_key {
         req = req.header("Authorization", &format!("Bearer {}", key));
     }
@@ -639,7 +639,7 @@ pub fn fetch_leaderboard_for_preset(
         .join("&");
 
     let url = format!("{}/leaderboard?{}", BASE_URL, query);
-    let mut req = ureq::get(&url);
+    let mut req = crate::http::client().get(&url);
     if let Some(key) = api_key {
         req = req.header("Authorization", &format!("Bearer {}", key));
     }

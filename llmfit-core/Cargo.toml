@@ -11,6 +11,21 @@ readme = "../README.md"
 keywords = ["llm", "hardware", "inference", "models", "gpu"]
 categories = ["hardware-support"]
 
+[features]
+default = []
+# Use the host platform's certificate trust store (and respect SSL_CERT_FILE
+# on Linux) when validating HTTPS server certificates, instead of the
+# Mozilla roots bundled into webpki-roots. Enables the corresponding
+# `platform-verifier` feature on ureq and routes all in-process HTTPS
+# downloads through a `RootCerts::PlatformVerifier`-configured agent (see
+# `llmfit-core::http`).
+#
+# Useful when running behind a corporate / TLS-intercepting MITM proxy
+# whose CA is installed in the system trust store (or pointed to via
+# SSL_CERT_FILE) — e.g. the `tix-proxy` egress used by Tixim for
+# auth-injecting HuggingFace downloads.
+system-pki = ["ureq/platform-verifier"]
+
 [dependencies]
 dirs = "6.0"
 http = "1"

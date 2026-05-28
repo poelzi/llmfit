@@ -183,7 +183,8 @@ impl OllamaProvider {
     pub fn detect_with_installed(&mut self) -> (bool, HashSet<String>, usize) {
         let mut set = HashSet::new();
 
-        let primary_ok = ureq::get(&self.api_url("tags"))
+        let primary_ok = crate::http::client()
+            .get(&self.api_url("tags"))
             .config()
             .timeout_global(Some(std::time::Duration::from_millis(800)))
             .build()
@@ -197,7 +198,8 @@ impl OllamaProvider {
                     return (false, set, 0);
                 };
                 let fallback_url = format!("{}/api/tags", fallback.trim_end_matches('/'));
-                let Ok(r) = ureq::get(&fallback_url)
+                let Ok(r) = crate::http::client()
+                    .get(&fallback_url)
                     .config()
                     .timeout_global(Some(std::time::Duration::from_millis(800)))
                     .build()
@@ -231,7 +233,8 @@ impl OllamaProvider {
     /// so `len() / 2` is unreliable for counting models.
     pub fn installed_models_counted(&self) -> (HashSet<String>, usize) {
         let mut set = HashSet::new();
-        let Ok(resp) = ureq::get(&self.api_url("tags"))
+        let Ok(resp) = crate::http::client()
+            .get(&self.api_url("tags"))
             .config()
             .timeout_global(Some(std::time::Duration::from_secs(5)))
             .build()
@@ -257,7 +260,8 @@ impl OllamaProvider {
     /// Uses the local Ollama daemon's `/api/show` resolution path.
     pub fn has_remote_tag(&self, model_tag: &str) -> bool {
         let body = serde_json::json!({ "model": model_tag });
-        ureq::post(&self.api_url("show"))
+        crate::http::client()
+            .post(&self.api_url("show"))
             .config()
             .timeout_global(Some(std::time::Duration::from_millis(1200)))
             .build()
@@ -297,7 +301,8 @@ impl ModelProvider for OllamaProvider {
     }
 
     fn is_available(&self) -> bool {
-        ureq::get(&self.api_url("tags"))
+        crate::http::client()
+            .get(&self.api_url("tags"))
             .config()
             .timeout_global(Some(std::time::Duration::from_secs(2)))
             .build()
@@ -321,7 +326,8 @@ impl ModelProvider for OllamaProvider {
         });
 
         std::thread::spawn(move || {
-            let resp = ureq::post(&url)
+            let resp = crate::http::client()
+                .post(&url)
                 .config()
                 .timeout_global(Some(std::time::Duration::from_secs(3600)))
                 .build()
@@ -417,7 +423,8 @@ impl MlxProvider {
         }
 
         let url = format!("{}/v1/models", self.server_url.trim_end_matches('/'));
-        if let Ok(resp) = ureq::get(&url)
+        if let Ok(resp) = crate::http::client()
+            .get(&url)
             .config()
             .timeout_global(Some(std::time::Duration::from_millis(800)))
             .build()
@@ -585,7 +592,8 @@ impl ModelProvider for MlxProvider {
         }
         // Try the MLX server first
         let url = format!("{}/v1/models", self.server_url.trim_end_matches('/'));
-        if ureq::get(&url)
+        if crate::http::client()
+            .get(&url)
             .config()
             .timeout_global(Some(std::time::Duration::from_secs(2)))
             .build()
@@ -605,7 +613,8 @@ impl ModelProvider for MlxProvider {
         }
         // Also try querying the MLX server if running
         let url = format!("{}/v1/models", self.server_url.trim_end_matches('/'));
-        if let Ok(resp) = ureq::get(&url)
+        if let Ok(resp) = crate::http::client()
+            .get(&url)
             .config()
             .timeout_global(Some(std::time::Duration::from_secs(2)))
             .build()
@@ -821,7 +830,8 @@ impl LlamaCppProvider {
             "https://huggingface.co/api/models?library=gguf&search={}&sort=trending&limit=20",
             urlencoding::encode(query)
         );
-        let Ok(resp) = ureq::get(&url)
+        let Ok(resp) = crate::http::client()
+            .get(&url)
             .config()
             .timeout_global(Some(std::time::Duration::from_secs(15)))
             .build()
@@ -853,7 +863,8 @@ impl LlamaCppProvider {
             "https://huggingface.co/api/models/{}/tree/main?recursive=true",
             repo_id
         );
-        let Ok(resp) = ureq::get(&url)
+        let Ok(resp) = crate::http::client()
+            .get(&url)
             .config()
             .timeout_global(Some(std::time::Duration::from_secs(15)))
             .build()
@@ -996,7 +1007,8 @@ impl LlamaCppProvider {
                     percent: Some(0.0),
                 });
 
-                let resp = ureq::get(&url)
+                let resp = crate::http::client()
+                    .get(&url)
                     .config()
                     .timeout_global(Some(std::time::Duration::from_secs(7200)))
                     .build()
@@ -1565,7 +1577,8 @@ impl DockerModelRunnerProvider {
         }
 
         let mut set = HashSet::new();
-        let Ok(resp) = ureq::get(&self.models_url())
+        let Ok(resp) = crate::http::client()
+            .get(&self.models_url())
             .config()
             .timeout_global(Some(std::time::Duration::from_millis(800)))
             .build()
@@ -1619,7 +1632,8 @@ impl ModelProvider for DockerModelRunnerProvider {
     }
 
     fn is_available(&self) -> bool {
-        ureq::get(&self.models_url())
+        crate::http::client()
+            .get(&self.models_url())
             .config()
             .timeout_global(Some(std::time::Duration::from_secs(2)))
             .build()
@@ -1744,7 +1758,8 @@ impl LmStudioProvider {
     /// Returns `(available, installed_models, count)`.
     pub fn detect_with_installed(&self) -> (bool, HashSet<String>, usize) {
         let mut set = HashSet::new();
-        let Ok(resp) = ureq::get(&self.models_url())
+        let Ok(resp) = crate::http::client()
+            .get(&self.models_url())
             .config()
             .timeout_global(Some(std::time::Duration::from_millis(800)))
             .build()
@@ -1818,7 +1833,8 @@ impl ModelProvider for LmStudioProvider {
     }
 
     fn is_available(&self) -> bool {
-        ureq::get(&self.models_url())
+        crate::http::client()
+            .get(&self.models_url())
             .config()
             .timeout_global(Some(std::time::Duration::from_secs(2)))
             .build()
@@ -1858,7 +1874,8 @@ impl ModelProvider for LmStudioProvider {
             // close the stream while the download proceeds in the background.
             // In the latter case we poll the installed models list to detect
             // eventual completion.
-            let resp = ureq::post(&download_url)
+            let resp = crate::http::client()
+                .post(&download_url)
                 .config()
                 .timeout_global(Some(std::time::Duration::from_secs(3600)))
                 .build()
@@ -1969,7 +1986,8 @@ impl ModelProvider for LmStudioProvider {
                         for poll_num in 0..max_polls {
                             std::thread::sleep(poll_interval);
 
-                            let Ok(resp) = ureq::get(&models_url)
+                            let Ok(resp) = crate::http::client()
+                                .get(&models_url)
                                 .config()
                                 .timeout_global(Some(std::time::Duration::from_secs(5)))
                                 .build()
@@ -2240,7 +2258,8 @@ impl VllmProvider {
     /// Returns `(available, installed_models, count)`.
     pub fn detect_with_installed(&self) -> (bool, HashSet<String>, usize) {
         let mut set = HashSet::new();
-        let Ok(resp) = ureq::get(&self.models_url())
+        let Ok(resp) = crate::http::client()
+            .get(&self.models_url())
             .config()
             .timeout_global(Some(std::time::Duration::from_millis(800)))
             .build()
@@ -2291,7 +2310,8 @@ impl ModelProvider for VllmProvider {
     }
 
     fn is_available(&self) -> bool {
-        ureq::get(&self.models_url())
+        crate::http::client()
+            .get(&self.models_url())
             .config()
             .timeout_global(Some(std::time::Duration::from_secs(2)))
             .build()
@@ -2671,7 +2691,8 @@ pub fn gguf_pull_tag(hf_name: &str) -> Option<String> {
 /// Best-effort check that a Hugging Face model repository exists.
 pub fn hf_repo_exists(repo_id: &str) -> bool {
     let url = format!("https://huggingface.co/api/models/{}", repo_id);
-    ureq::get(&url)
+    crate::http::client()
+        .get(&url)
         .config()
         .timeout_global(Some(std::time::Duration::from_millis(1200)))
         .build()

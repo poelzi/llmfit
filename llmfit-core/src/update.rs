@@ -349,13 +349,15 @@ fn fetch_hf_config(repo_id: &str, token: Option<&str>) -> Option<HfConfig> {
         repo_id
     );
     let req = if let Some(t) = token {
-        ureq::get(&url)
+        crate::http::client()
+            .get(&url)
             .header("Authorization", &format!("Bearer {}", t))
             .config()
             .timeout_global(Some(std::time::Duration::from_secs(10)))
             .build()
     } else {
-        ureq::get(&url)
+        crate::http::client()
+            .get(&url)
             .config()
             .timeout_global(Some(std::time::Duration::from_secs(10)))
             .build()
@@ -387,14 +389,16 @@ fn hf_get_list(sort: &str, limit: usize, token: Option<&str>) -> Result<Vec<HfAp
         HF_API, sort, limit
     );
     let resp = if let Some(t) = token {
-        ureq::get(&url)
+        crate::http::client()
+            .get(&url)
             .header("Authorization", &format!("Bearer {}", t))
             .config()
             .timeout_global(Some(std::time::Duration::from_secs(30)))
             .build()
             .call()
     } else {
-        ureq::get(&url)
+        crate::http::client()
+            .get(&url)
             .config()
             .timeout_global(Some(std::time::Duration::from_secs(30)))
             .build()

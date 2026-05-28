@@ -2,6 +2,7 @@ pub mod bench;
 pub mod benchmarks;
 pub mod fit;
 pub mod hardware;
+pub mod http;
 pub mod models;
 pub mod plan;
 pub mod providers;

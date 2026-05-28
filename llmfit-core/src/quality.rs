@@ -190,7 +190,8 @@ pub fn quality_ollama_generate(
     });
 
     let start = Instant::now();
-    let resp = ureq::post(url)
+    let resp = crate::http::client()
+        .post(url)
         .config()
         .timeout_global(Some(Duration::from_secs(600)))
         .build()
@@ -248,7 +249,8 @@ fn quality_openai_chat(
     });
 
     let start = Instant::now();
-    let resp = ureq::post(url)
+    let resp = crate::http::client()
+        .post(url)
         .config()
         .timeout_global(Some(Duration::from_secs(600)))
         .build()

@@ -157,7 +157,8 @@ fn ollama_generate(
     });
 
     let start = Instant::now();
-    let resp = ureq::post(url)
+    let resp = crate::http::client()
+        .post(url)
         .config()
         .timeout_global(Some(Duration::from_secs(300)))
         .build()
@@ -291,7 +292,8 @@ fn openai_chat(url: &str, model: &str, prompt: &str, max_tokens: u32) -> Result<
 
     // TTFT is estimated from wall clock: prompt_tokens / total_tokens * total_time.
     // This is a rough heuristic — actual TTFT requires streaming (not implemented).
-    let resp = ureq::post(url)
+    let resp = crate::http::client()
+        .post(url)
         .config()
         .timeout_global(Some(Duration::from_secs(300)))
         .build()
@@ -356,7 +358,8 @@ pub fn auto_detect_target(model_hint: Option<&str>) -> Result<BenchTarget, Strin
     // Check Ollama
     let ollama_url =
         std::env::var("OLLAMA_HOST").unwrap_or_else(|_| "http://localhost:11434".to_string());
-    if ureq::get(&format!("{}/api/tags", ollama_url))
+    if crate::http::client()
+        .get(&format!("{}/api/tags", ollama_url))
         .config()
         .timeout_global(Some(Duration::from_secs(2)))
         .build()
@@ -374,7 +377,8 @@ pub fn auto_detect_target(model_hint: Option<&str>) -> Result<BenchTarget, Strin
     // Check MLX
     let mlx_url =
         std::env::var("MLX_LM_HOST").unwrap_or_else(|_| "http://localhost:8080".to_string());
-    if ureq::get(&format!("{}/v1/models", mlx_url))
+    if crate::http::client()
+        .get(&format!("{}/v1/models", mlx_url))
         .config()
         .timeout_global(Some(Duration::from_secs(2)))
         .build()
@@ -437,7 +441,8 @@ pub fn discover_all_targets() -> Vec<BenchTarget> {
 
 fn list_openai_models(base_url: &str) -> Result<Vec<String>, String> {
     let url = format!("{}/v1/models", base_url);
-    let resp = ureq::get(&url)
+    let resp = crate::http::client()
+        .get(&url)
         .config()
         .timeout_global(Some(Duration::from_secs(3)))
         .build()
@@ -462,7 +467,8 @@ fn list_openai_models(base_url: &str) -> Result<Vec<String>, String> {
 
 fn list_ollama_models(base_url: &str) -> Result<Vec<String>, String> {
     let url = format!("{}/api/tags", base_url);
-    let resp = ureq::get(&url)
+    let resp = crate::http::client()
+        .get(&url)
         .config()
         .timeout_global(Some(Duration::from_secs(3)))
         .build()
@@ -493,7 +499,8 @@ fn detect_vllm_model(base_url: &str, hint: Option<&str>) -> Result<String, Strin
 
 fn detect_openai_model(base_url: &str, hint: Option<&str>) -> Result<String, String> {
     let url = format!("{}/v1/models", base_url);
-    let resp = ureq::get(&url)
+    let resp = crate::http::client()
+        .get(&url)
         .config()
         .timeout_global(Some(Duration::from_secs(5)))
         .build()
@@ -536,7 +543,8 @@ fn detect_openai_model(base_url: &str, hint: Option<&str>) -> Result<String, Str
 
 fn detect_ollama_model(base_url: &str, hint: Option<&str>) -> Result<String, String> {
     let url = format!("{}/api/tags", base_url);
-    let resp = ureq::get(&url)
+    let resp = crate::http::client()
+        .get(&url)
         .config()
         .timeout_global(Some(Duration::from_secs(5)))
         .build()
